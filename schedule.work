@@ -1,0 +1,151 @@
+package main
+
+import (
+	"errors"
+	"fmt"
+)
+
+type User struct {
+	ID   int
+	Name string
+}
+
+var users = make(map[int]*User)
+
+
+// CREATE USER
+func createUser(id int, name string) {
+	user := &User{
+		ID:   id,
+		Name: name,
+	}
+
+	users[id] = user
+}
+
+
+// GET USER (WITH ERROR HANDLING)
+func getUser(id int) (*User, error) {
+	user, exists := users[id]
+
+	if !exists {
+		return nil, errors.New("user not found")
+	}
+
+	return user, nil
+}
+
+
+// UPDATE USER (USES POINTER)
+func updateUser(id int, newName string) error {
+	user, exists := users[id]
+
+	if !exists {
+		return errors.New("user not found")
+	}
+
+	user.Name = newName
+	return nil
+}
+
+
+// DELETE USER
+func deleteUser(id int) error {
+	_, exists := users[id]
+
+	if !exists {
+		return errors.New("user not found")
+	}
+
+	delete(users, id)
+	return nil
+}
+
+
+// MAIN FUNCTION (TESTING EVERYTHING)
+func main() {
+
+	// CREATE USERS
+	createUser(1, "John")
+	createUser(2, "David")
+
+	// GET USER
+	user, err := getUser(1)
+	if err != nil {
+		fmt.Println("Error:", err)
+	} else {
+		fmt.Println("Get User 1:", user)
+	}
+
+	// UPDATE USER
+	err = updateUser(1, "John Updated")
+	if err != nil {
+		fmt.Println("Error:", err)
+	}
+
+	// GET AGAIN
+	user, _ = getUser(1)
+	fmt.Println("After Update:", user)
+
+	// DELETE USER
+	err = deleteUser(2)
+	if err != nil {
+		fmt.Println("Error:", err)
+	}
+
+	// TRY GET DELETED USER
+	user, err = getUser(2)
+	if err != nil {
+		fmt.Println("Error:", err)
+	} else {
+		fmt.Println(user)
+	}
+}
+
+
+
+
+
+
+
+
+API:
+
+
+package main
+
+import (
+	"encoding/json"
+	"fmt"
+	"net/http"
+)
+
+type User struct {
+	ID       int    `json:"id"`
+	Name     string `json:"name"`
+	Username string `json:"username"`
+	Email    string `json:"email"`
+	Phone    string `json:"phone"`
+}
+
+func main() {
+	resp, err := http.Get("https://jsonplaceholder.typicode.com/users/1")
+	if err != nil {
+		fmt.Println("Request failed:", err)
+		return
+	}
+	defer resp.Body.Close()
+
+	var user User
+	err = json.NewDecoder(resp.Body).Decode(&user)
+	if err != nil {
+		fmt.Println("Error decoding JSON:", err)
+		return
+	}
+
+	fmt.Println("ID:", user.ID)
+	fmt.Println("Name:", user.Name)
+	fmt.Println("Username:", user.Username)
+	fmt.Println("Email:", user.Email)
+	fmt.Println("Phone:", user.Phone)
+}
